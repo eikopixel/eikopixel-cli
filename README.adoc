@@ -1,0 +1,153 @@
+= eikopixel
+
+image:https://img.shields.io/badge/license-BSD_3--Clause-blue.svg[BSD 3-Clause license, link=https://github.com/eikopixel/eikopixel-cli/blob/main/LICENSE]
+
+The `eikopixel` command for the eikopixel raster family. It wraps the
+link:https://github.com/eikopixel/eikopixel-png-ruby[eikopixel-png]
+conformance validator (`Eikopixel::Png`) and validates PNG, MNG and JNG
+streams from the command line, reporting the checks that ran.
+
+== Installation
+
+[source,sh]
+----
+gem install eikopixel
+----
+
+== Usage
+
+[source,text]
+----
+eikopixel validate FILE... [--profile NAME] [--json]
+eikopixel profiles [--json]
+eikopixel --version
+eikopixel --help
+----
+
+=== validate
+
+Runs the eikopixel-png conformance validator over each file:
+
+[source,sh]
+----
+eikopixel validate image.png
+eikopixel validate image.png --profile web --json
+eikopixel validate *.png
+----
+
+A valid file prints one line naming the checks that ran:
+
+[source,text]
+----
+image.png: OK (png; checks: signature, chunks, sequence)
+----
+
+A nonconformant file prints `NONCONFORMANT` and its diagnostics:
+
+[source,text]
+----
+bad.png: NONCONFORMANT (png; checks: signature, chunks, sequence)
+  error [chunks]: CRC error in IHDR chunk
+----
+
+The checks are:
+
+[cols="1,3",options="header"]
+|===
+|Check|What it verifies
+
+|`signature`
+|the file starts with the PNG, MNG or JNG signature
+
+|`chunks`
+|per-chunk validation: lengths, CRCs, chunk data and chunk ordering
+
+|`sequence`
+|the top-level sequence: header chunk first, terminator last, image data present
+
+|`profile`
+|with `--profile NAME`, the named profile's chunk policy: required chunks
+present and prohibited chunks absent
+|===
+
+The file format is detected from the file's bytes, not from its name.
+
+=== profiles
+
+Lists the validation profiles of `Eikopixel::Png::Services::ProfileManager`:
+
+[source,text]
+----
+minimal — Minimal: Minimal valid PNG with only critical chunks
+  required: IHDR IDAT IEND
+  prohibited: (none)
+----
+
+`--json` emits the same list as JSON, including the optional chunks.
+
+=== JSON output
+
+`validate --json` emits a single JSON document:
+
+[source,json]
+----
+{
+  "tool": "eikopixel",
+  "version": "0.1.0",
+  "results": [
+    {
+      "file": "image.png",
+      "format": "png",
+      "valid": true,
+      "profile": null,
+      "checks": [
+        { "id": "signature", "passed": true },
+        { "id": "chunks", "passed": true },
+        { "id": "sequence", "passed": true }
+      ],
+      "diagnostics": []
+    }
+  ]
+}
+----
+
+Each diagnostic carries `severity` (`error`, `warning` or `info`), `check`,
+`message` and, when the validator knows it, `requirement_id`. An operational
+error adds an `error` string to the result.
+
+=== Exit status
+
+[cols="1,3",options="header"]
+|===
+|Status|Meaning
+
+|0
+|every file is conformant
+
+|1
+|at least one file is nonconformant
+
+|2
+|an operational error: bad usage, unknown profile, unreadable file, or a
+file whose signature is not PNG, MNG or JNG
+|===
+
+== Library use
+
+[source,ruby]
+----
+require "eikopixel"
+
+exit Eikopixel::CLI.start(ARGV)
+----
+
+`Eikopixel::CLI.start` accepts `out:` and `err:` IO objects and returns the
+exit status, so the command can be embedded in tests and other programs.
+
+== Development
+
+[source,sh]
+----
+bundle install
+bundle exec rake
+----
