@@ -1,6 +1,6 @@
 = eikopixel
 
-image:https://img.shields.io/badge/license-BSD_3--Clause-blue.svg[BSD 3-Clause license, link=https://github.com/eikopixel/eikopixel-cli/blob/main/LICENSE]
+image:https://img.shields.io/badge/license-BSD_3--Clause-blue.svg[BSD 3-Clause license, link=https://github.com/eikopixel/eikopixel-cli-ruby/blob/main/LICENSE]
 
 The `eikopixel` command for the eikopixel raster family. It wraps the
 link:https://github.com/eikopixel/eikopixel-png-ruby[eikopixel-png]

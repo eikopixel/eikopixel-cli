@@ -16,14 +16,14 @@ Gem::Specification.new do |spec|
     and reports the checks it ran in plain text or JSON.
   HEREDOC
 
-  spec.homepage = "https://github.com/eikopixel/eikopixel-cli"
+  spec.homepage = "https://github.com/eikopixel/eikopixel-cli-ruby"
   spec.license = "BSD-3-Clause"
   spec.required_ruby_version = ">= 3.2.0"
 
   spec.metadata["homepage_uri"] = spec.homepage
-  spec.metadata["source_code_uri"] = "https://github.com/eikopixel/eikopixel-cli/tree/main"
-  spec.metadata["changelog_uri"] = "https://github.com/eikopixel/eikopixel-cli/blob/main/CHANGELOG.md"
-  spec.metadata["bug_tracker_uri"] = "https://github.com/eikopixel/eikopixel-cli/issues"
+  spec.metadata["source_code_uri"] = "https://github.com/eikopixel/eikopixel-cli-ruby/tree/main"
+  spec.metadata["changelog_uri"] = "https://github.com/eikopixel/eikopixel-cli-ruby/blob/main/CHANGELOG.md"
+  spec.metadata["bug_tracker_uri"] = "https://github.com/eikopixel/eikopixel-cli-ruby/issues"
   spec.metadata["rubygems_mfa_required"] = "true"
 
   spec.files = Dir.chdir(__dir__) do
