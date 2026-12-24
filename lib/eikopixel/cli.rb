@@ -179,8 +179,14 @@ module Eikopixel
 
     # The validator is loaded only on the paths that run it, so `--version`
     # and `--help` stay fast.
+    #
+    # `require` is a main-Ractor operation: RubyGems guards it with a
+    # process-wide activation monitor that is not shareable, so on Ruby < 3.4
+    # a worker Ractor raises Ractor::IsolationError instead of loading
+    # anything. A worker uses the validator the main Ractor loaded already
+    # (Eikopixel.load_validators).
     def ensure_png_loaded
-      require "eikopixel/png"
+      require "eikopixel/png" if Ractor.current.equal?(Ractor.main)
     end
 
     def profile_exists?(name)

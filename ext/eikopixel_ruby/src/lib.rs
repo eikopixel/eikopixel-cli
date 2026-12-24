@@ -579,8 +579,28 @@ impl LossReport {
 // Extension init
 // ---------------------------------------------------------------------------
 
+/// Declares the extension Ractor-safe.
+///
+/// The crate keeps no `static`, `OnceLock`, `Mutex` or thread-local state:
+/// every method is a pure function over its arguments or over the model data
+/// owned by the wrapped object. The `RefCell` inside `LossReport` is
+/// per-object interior mutability for its `push` method, and an instance is
+/// reachable from one Ractor only (typed data is never shareable, so it is
+/// never passed between Ractors). Marking the extension safe therefore
+/// exposes no shared mutable state.
+///
+/// CRuby gates extension methods behind this flag by default; magnus 0.9 does
+/// not expose `RB_EXT_RACTOR_SAFE`, so the rb-sys binding is called directly.
+/// It has to run before the first `define_method`-family call of the init.
+/// The symbol is in every Ruby this gem supports (it ships since 3.0).
+fn declare_ractor_safe() {
+    unsafe { rb_sys::rb_ext_ractor_safe(true) };
+}
+
 #[magnus::init]
 fn init(ruby: &Ruby) -> Result<(), Error> {
+    declare_ractor_safe();
+
     let eikopixel = ruby.define_module("Eikopixel")?;
 
     let color_type = eikopixel.define_module("ColorType")?;
