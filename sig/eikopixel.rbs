@@ -1,0 +1,79 @@
+# Type signatures for the eikopixel gem (eikopixel bindings via Magnus).
+module Eikopixel
+  VERSION: String
+
+  module ColorType
+    RGBA8: Symbol
+    RGB8: Symbol
+    INDEXED8: Symbol
+    GRAY8: Symbol
+    GRAY_ALPHA8: Symbol
+  end
+
+  module ColorSpace
+    SRGB: Symbol
+    UNSPECIFIED: Symbol
+  end
+
+  class PaletteEntry
+    def self.new: (Integer red, Integer green, Integer blue, Integer alpha) -> PaletteEntry
+
+    def red: () -> Integer
+    def green: () -> Integer
+    def blue: () -> Integer
+    def alpha: () -> Integer
+    def ==: (untyped other) -> bool
+    def eql?: (untyped other) -> bool
+    def hash: () -> Integer
+    def inspect: () -> String
+  end
+
+  class Surface
+    def self.new: (
+      width: Integer,
+      height: Integer,
+      stride: Integer,
+      pixels: String | Array[Integer],
+      ?palette: Array[PaletteEntry] | nil,
+      ?color_type: Symbol | String | nil,
+      ?color_space: Symbol | String | nil
+    ) -> Surface
+    def self.from_rgba8: (
+      Integer width,
+      Integer height,
+      String | Array[Integer] pixels
+    ) -> Surface
+
+    def width: () -> Integer
+    def height: () -> Integer
+    def stride: () -> Integer
+    def pixels: () -> String
+    def palette: () -> Array[PaletteEntry]
+    def color_type: () -> Symbol
+    def color_space: () -> Symbol
+    def rgba8_pixels: () -> String
+    def ==: (untyped other) -> bool
+    def eql?: (untyped other) -> bool
+    def hash: () -> Integer
+    def inspect: () -> String
+  end
+
+  class LossReport
+    def self.new: () -> LossReport
+    def self.single: (String | Symbol loss) -> LossReport
+
+    def push: (String | Symbol loss) -> nil
+    def faithful?: () -> bool
+    def losses: () -> Array[String]
+    def into_losses: () -> Array[String]
+    def to_s: () -> String
+    def ==: (untyped other) -> bool
+    def eql?: (untyped other) -> bool
+    def hash: () -> Integer
+    def inspect: () -> String
+  end
+
+  class LossError < StandardError
+    def report: () -> LossReport?
+  end
+end

@@ -1,3 +1,19 @@
+# Rust build output
+/target
+/ext/eikopixel_ruby/.rb-sys
+
+# Compiled native extension
+lib/eikopixel/*.bundle
+lib/eikopixel/*.so
+lib/eikopixel/*.dylib
+lib/eikopixel/*.dll
+
+# Local extension build artifacts
+ext/eikopixel_ruby/Makefile
+ext/eikopixel_ruby/mkmf.log
+ext/eikopixel_ruby/*.bundle
+ext/eikopixel_ruby/*.bundle.dSYM/
+
 *.gem
 *.rbc
 /.config

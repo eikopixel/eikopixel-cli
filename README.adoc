@@ -1,8 +1,16 @@
 = eikopixel
 
-image:https://img.shields.io/badge/license-BSD_3--Clause-blue.svg[BSD 3-Clause license, link=https://github.com/eikopixel/eikopixel-cli-ruby/blob/main/LICENSE]
+image:https://img.shields.io/badge/license-BSD_3--Clause-blue.svg[BSD 3-Clause license, link=https://github.com/eikopixel/eikopixel-ruby/blob/main/LICENSE]
 
-The `eikopixel` command for the eikopixel raster family. It wraps the
+The Ruby package of the *Eikogram Pixel Model* — the format-free raster
+super-model — and the `eikopixel` command for the eikopixel raster family.
+
+The pixel model is the native binding to the
+https://crates.io/crates/eikopixel[`eikopixel`] Rust crate: a `Surface` is a
+decoded, format-free pixel surface carrying its pixel layout (`ColorType`),
+colour space (`ColorSpace`), palette and row-major pixel buffer. Format models
+(PNG, DIB, ...) project to and from it through the crate's `ToSurface` /
+`FromSurface` traits. The same `eikopixel` command wraps the
 link:https://github.com/eikopixel/eikopixel-png-ruby[eikopixel-png]
 conformance validator (`Eikopixel::Png`) and validates PNG, MNG and JNG
 streams from the command line, reporting the checks that ran.
@@ -14,7 +22,130 @@ streams from the command line, reporting the checks that ran.
 gem install eikopixel
 ----
 
-== Usage
+Or in a Gemfile:
+
+[source,ruby]
+----
+gem "eikopixel"
+----
+
+== The Pixel Surface Model
+
+[source,ruby]
+----
+require "eikopixel"
+
+surface = Eikopixel::Surface.from_rgba8(2, 1, "\x07\x00\x00\xff\x07\x00\x00\xff".b)
+surface.width        # => 2
+surface.height       # => 1
+surface.stride       # => 8
+surface.pixels       # => "\x07\x00\x00\xFF\x07\x00\x00\xFF" (ASCII-8BIT)
+surface.palette      # => []
+surface.color_type   # => :rgba8
+surface.color_space  # => :srgb
+surface.rgba8_pixels # => the tightly packed RGBA-8 bytes
+----
+
+`Eikopixel::Surface.from_rgba8(width, height, pixels)` builds a tightly packed
+RGBA-8 surface (`color_type` `:rgba8`, `color_space` `:srgb`, empty palette)
+and raises `Eikopixel::LossError` when the pixel buffer is not
+`width * height * 4` bytes. `pixels` is a binary String or an Array of byte
+Integers (0..255).
+
+`Eikopixel::Surface.new(width:, height:, stride:, pixels:, palette: [],
+color_type: :rgba8, color_space: :srgb)` builds a surface from its fields
+directly. `pixels` is the row-major pixel buffer (`stride * height` bytes for a
+full surface) and `palette` an Array of `Eikopixel::PaletteEntry`, used when
+`color_type` is `:indexed8`. Two surfaces are equal when all their fields are
+equal.
+
+=== Colour types and colour spaces
+
+[cols="1,3",options="header"]
+|===
+|ColorType|Pixel layout
+
+|`:rgba8` (`Eikopixel::ColorType::RGBA8`)
+|four 8-bit channels per pixel: red, green, blue, alpha
+
+|`:rgb8` (`Eikopixel::ColorType::RGB8`)
+|three 8-bit channels per pixel: red, green, blue
+
+|`:indexed8` (`Eikopixel::ColorType::INDEXED8`)
+|one 8-bit palette index per pixel into `palette`
+
+|`:gray8` (`Eikopixel::ColorType::GRAY8`)
+|one 8-bit luminance channel per pixel
+
+|`:gray_alpha8` (`Eikopixel::ColorType::GRAY_ALPHA8`)
+|two 8-bit channels per pixel: luminance, alpha
+|===
+
+`color_space` is `:srgb` (`Eikopixel::ColorSpace::SRGB`) or `:unspecified`
+(`Eikopixel::ColorSpace::UNSPECIFIED`). Both `color_type` and `color_space`
+accept the Symbols the constants name, or the Rust variant names as Strings
+(`"GrayAlpha8"`, `"Srgb"`).
+
+=== PaletteEntry
+
+[source,ruby]
+----
+entry = Eikopixel::PaletteEntry.new(255, 0, 0, 255)
+entry.red   # => 255
+entry.green # => 0
+entry.blue  # => 0
+entry.alpha # => 255
+----
+
+`Eikopixel::PaletteEntry.new(red, green, blue, alpha)` stores one palette
+entry in channel order, each channel 0..255.
+
+=== rgba8_pixels
+
+[source,ruby]
+----
+surface = Eikopixel::Surface.new(width: 1, height: 1, stride: 1, pixels: "\x00".b,
+                                 color_type: :gray8)
+begin
+  surface.rgba8_pixels
+rescue Eikopixel::LossError => e
+  e.report.faithful? # => false
+  e.report.losses    # => ["surface colour type Gray8 is not RGBA-8"]
+  e.message          # => "surface colour type Gray8 is not RGBA-8"
+end
+----
+
+`Surface#rgba8_pixels` returns the tightly packed RGBA-8 bytes, raising
+`Eikopixel::LossError` when the surface is not RGBA-8 or its stride and pixel
+buffer do not match its extent.
+
+=== LossReport
+
+`Eikopixel::LossReport` is the report a projection carries: empty when
+faithful, one message per loss when loud. It doubles as the projection error:
+a projection that cannot run answers with a report whose message explains the
+failure.
+
+[source,ruby]
+----
+report = Eikopixel::LossReport.new
+report.faithful? # => true
+report.losses    # => []
+report.to_s      # => "no loss"
+
+report = Eikopixel::LossReport.single("surface pixel buffer size overflows")
+report.faithful? # => false
+report.push("second loss")
+report.losses    # => ["surface pixel buffer size overflows", "second loss"]
+report.to_s      # => "surface pixel buffer size overflows; second loss"
+report.into_losses # => the recorded loss messages
+----
+
+`LossReport.single` and `LossReport#push` accept a String or Symbol.
+`Eikopixel::LossError#report` carries the `Eikopixel::LossReport` of the
+failed operation.
+
+== The eikopixel command
 
 [source,text]
 ----
@@ -149,5 +280,11 @@ exit status, so the command can be embedded in tests and other programs.
 [source,sh]
 ----
 bundle install
+bundle exec rake compile
 bundle exec rake
 ----
+
+`rake compile` builds the Rust extension (`ext/eikopixel_ruby`) into
+`lib/eikopixel/eikopixel_ruby`; the platform gems are cross-compiled through
+rb-sys-dock by `.github/workflows/gem-build.yml` and published by
+`.github/workflows/release.yml`.

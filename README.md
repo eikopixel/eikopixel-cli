@@ -1,4 +1,5 @@
 # eikopixel
 
-The `eikopixel` command for the eikopixel raster family: validate raster
-streams from Ruby. See README.adoc for usage.
+The Eikogram Pixel Model (the format-free raster surface) for Ruby, and the
+`eikopixel` command: validate raster streams from Ruby. See README.adoc for
+usage.
