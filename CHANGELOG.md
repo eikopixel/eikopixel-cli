@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Changed
+
+- Declare the `eikopixel_ruby` extension Ractor-safe (`rb_ext_ractor_safe` in
+  its init), so a worker Ractor can build and read `Eikopixel::Surface`,
+  `Eikopixel::PaletteEntry` and `Eikopixel::LossReport`. The CLI's lazy
+  `require` of `eikopixel-png` now runs in the main Ractor only, and
+  `Eikopixel.load_validators` loads the validator for the workers.
+
 ### Added
 
 - The Eikogram Pixel Model native bindings (magnus + rb_sys over the

@@ -42,5 +42,18 @@ end
 #   eikopixel profiles [--json]
 #   eikopixel --version
 module Eikopixel
+  # The command-line layer. It stays behind an autoload so that requiring the
+  # model does not pay for the CLI's option parsing: a worker Ractor on
+  # Ruby < 3.4 cannot autoload, so a process that names `Eikopixel::CLI` from
+  # a worker touches the constant in the main Ractor first.
   autoload :CLI, "eikopixel/cli"
+
+  # Loads the eikopixel-png conformance validator so that a worker Ractor can
+  # validate: a `require` runs in the main Ractor only (RubyGems guards it
+  # with a process-wide activation monitor that is not shareable), so the
+  # loading has to happen before the workers are spawned.
+  def self.load_validators
+    require "eikopixel/png"
+    nil
+  end
 end
