@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Added
+
+- The Eikogram Pixel Model native bindings (magnus + rb_sys over the
+  `eikopixel` Rust crate 0.1.1): `Eikopixel::Surface` (including
+  `Surface.from_rgba8` and `Surface#rgba8_pixels`), `Eikopixel::ColorType`,
+  `Eikopixel::ColorSpace`, `Eikopixel::PaletteEntry`, `Eikopixel::LossReport`
+  and `Eikopixel::LossError`.
+- Precompiled platform gems alongside the plain ruby-platform source gem.
+- Updated the repository URLs to `eikopixel-ruby`.
+
 ## [0.1.0] - 2026-12-23
 
 ### Added
